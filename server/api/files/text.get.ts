@@ -12,11 +12,11 @@ export default defineEventHandler(async (event) => {
 
   const file = await blob.get(pathname)
   if (!file)
-    throw createError({ status: 400, message: 'File not found' })
+    throw createError({ statusCode: 400, message: 'File not found' })
 
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (bytes.subarray(0, 8192).includes(0))
-    throw createError({ status: 415, message: 'Not a text file' })
+    throw createError({ statusCode: 415, message: 'Not a text file' })
 
   return {
     content: decodeText(bytes),

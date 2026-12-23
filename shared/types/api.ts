@@ -13,6 +13,4 @@ export interface ReorderBookmarksInput {
   ids: number[]
 }
 
-export type SaveNoteInput = Pick<InsertNote, 'title' | 'content' | 'writtenAt'>
-
 export type SaveExpenseInput = Pick<InsertExpense, 'item' | 'amount' | 'spentAt'>

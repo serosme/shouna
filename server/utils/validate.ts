@@ -32,12 +32,6 @@ export const reorderBookmarksSchema = z.object({
   ids: z.array(z.number().int().positive()).min(1),
 })
 
-export const saveNoteSchema = z.object({
-  title: z.string().trim().min(1),
-  content: z.string().trim().min(1),
-  writtenAt: z.number().int().nonnegative(),
-})
-
 export const saveExpenseSchema = z.object({
   item: z.string().trim().min(1),
   amount: z.number().int().positive(),
@@ -46,4 +40,9 @@ export const saveExpenseSchema = z.object({
 
 export const filePathnameQuerySchema = z.object({
   pathname: z.string().trim().min(1),
+})
+
+export const saveTextFileSchema = z.object({
+  pathname: z.string().trim().min(1),
+  content: z.string(),
 })

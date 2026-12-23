@@ -9,13 +9,6 @@ export const bookmarks = sqliteTable('bookmarks', {
   position: integer().notNull(),
 })
 
-export const notes = sqliteTable('notes', {
-  id: integer().primaryKey({ autoIncrement: true }),
-  title: text().notNull(),
-  content: text().notNull(),
-  writtenAt: integer().notNull(),
-})
-
 export const expenses = sqliteTable('expenses', {
   id: integer().primaryKey({ autoIncrement: true }),
   item: text().notNull(),

@@ -1,10 +1,9 @@
 import type { DropdownMenuItem } from '@nuxt/ui'
+import { isEditableContentType } from '#shared/utils/file-types'
 
-const BINARY_TYPE = /^(?:image|video|audio|font)\/|^application\/(?:pdf|zip|x-zip-compressed|gzip|x-gzip|x-tar|x-7z-compressed|x-rar-compressed|x-bzip2|wasm|vnd\.)/
-
-export function useFileMenu({ uploadForm, preview, remove }: {
+export function useFileMenu({ uploadForm, textFileForm, remove }: {
   uploadForm: ReturnType<typeof useFileUploadForm>
-  preview: ReturnType<typeof useFilePreview>
+  textFileForm: ReturnType<typeof useTextFileForm>
   remove: (pathname: string, type: FileTreeNode['type']) => Promise<unknown>
 }) {
   const toast = useToast()
@@ -26,14 +25,19 @@ export function useFileMenu({ uploadForm, preview, remove }: {
       return [
         [
           {
-            label: 'Upload File',
+            label: 'New',
+            icon: 'i-lucide-file-plus-2',
+            onSelect() { textFileForm.openCreate(node.pathname) },
+          },
+          {
+            label: 'Upload',
             icon: 'i-lucide-upload',
             onSelect() { uploadForm.open(node.pathname) },
           },
         ],
         [
           {
-            label: 'Delete Folder',
+            label: 'Delete',
             icon: 'i-lucide-trash-2',
             color: 'error',
             onSelect() { remove(node.pathname, node.type) },
@@ -44,15 +48,15 @@ export function useFileMenu({ uploadForm, preview, remove }: {
 
     if (node?.type === 'file') {
       const items: DropdownMenuItem[] = []
-      if (!BINARY_TYPE.test(node.contentType ?? '')) {
+      if (isEditableContentType(node.contentType)) {
         items.push({
-          label: 'Preview',
-          icon: 'i-lucide-eye',
-          onSelect() { preview.open(node) },
+          label: 'Edit',
+          icon: 'i-lucide-file-pen-line',
+          onSelect() { textFileForm.openEdit(node) },
         })
       }
       items.push({
-        label: 'Download File',
+        label: 'Download',
         icon: 'i-lucide-download',
         onSelect() { download(node) },
       })
@@ -61,7 +65,7 @@ export function useFileMenu({ uploadForm, preview, remove }: {
         items,
         [
           {
-            label: 'Delete File',
+            label: 'Delete',
             icon: 'i-lucide-trash-2',
             color: 'error',
             onSelect() { remove(node.pathname, node.type) },
@@ -73,7 +77,12 @@ export function useFileMenu({ uploadForm, preview, remove }: {
     return [
       [
         {
-          label: 'Upload File',
+          label: 'New',
+          icon: 'i-lucide-file-plus-2',
+          onSelect() { textFileForm.openCreate() },
+        },
+        {
+          label: 'Upload',
           icon: 'i-lucide-upload',
           onSelect() { uploadForm.open() },
         },

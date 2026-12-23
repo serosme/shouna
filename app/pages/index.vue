@@ -24,9 +24,13 @@ const { getMenu: getFolderMenu } = useBookmarkFolderMenu({
 
 const { tree: fileTree, ready: filesReady, upload: uploadFile, refresh: refreshFiles } = useFiles()
 const fileUploadForm = useFileUploadForm()
-const filePreview = useFilePreview()
+const textFileForm = useTextFileForm()
 const { remove: removeFile } = useRemoveFile(refreshFiles)
-const { getMenu: getFileMenu } = useFileMenu({ uploadForm: fileUploadForm, preview: filePreview, remove: removeFile })
+const { getMenu: getFileMenu } = useFileMenu({
+  uploadForm: fileUploadForm,
+  textFileForm,
+  remove: removeFile,
+})
 
 const moveTargets = computed(() => buildBookmarkFolderTree(bookmarks.value ?? [], moveForm.modal.item ?? undefined))
 
@@ -112,10 +116,13 @@ function getKey(item: TreeItem): string {
       :upload="uploadFile"
       @saved="refreshFiles"
     />
-    <FilePreviewModal
-      v-model:open="filePreview.modal.open"
-      :pathname="filePreview.modal.pathname"
-      :content="filePreview.modal.content"
+    <TextFileModal
+      v-model:open="textFileForm.modal.open"
+      :mode="textFileForm.modal.mode"
+      :pathname="textFileForm.modal.pathname"
+      :default-pathname="textFileForm.modal.defaultPathname"
+      :content="textFileForm.modal.content"
+      @saved="refreshFiles"
     />
   </div>
 </template>
