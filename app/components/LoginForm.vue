@@ -15,12 +15,22 @@ const fields: AuthFormField[] = [
   },
 ]
 
+const submitting = ref(false)
+
 async function onSubmit({ data }: { data: { password: string } }) {
-  await apiFetch('/api/auth/login', {
-    method: 'POST',
-    body: { password: data.password },
-  })
-  emit('loggedIn')
+  if (submitting.value)
+    return
+  submitting.value = true
+  try {
+    await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: { password: data.password },
+    })
+    emit('loggedIn')
+  }
+  finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -29,7 +39,7 @@ async function onSubmit({ data }: { data: { password: string } }) {
     title="Login"
     icon="i-lucide-lock"
     :fields="fields"
-    :submit="{ label: 'Login' }"
+    :submit="{ label: 'Login', disabled: submitting }"
     class="w-full"
     @submit="onSubmit"
   />

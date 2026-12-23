@@ -31,6 +31,8 @@ const target = computed(() => {
 })
 
 async function save() {
+  if (submitting.value)
+    return
   submitting.value = true
   try {
     await apiFetch('/api/files/text', {
@@ -84,7 +86,7 @@ async function save() {
     </template>
     <template #footer>
       <div class="flex w-full justify-end">
-        <UButton :loading="submitting" :disabled="mode === 'create' && !filename.trim()" @click="save">
+        <UButton :disabled="(mode === 'create' && !filename.trim()) || submitting" @click="save">
           Save
         </UButton>
       </div>

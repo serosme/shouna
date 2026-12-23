@@ -81,7 +81,7 @@ async function handleSubmit() {
     </template>
     <template #footer>
       <div class="flex justify-end gap-2 w-full">
-        <UButton :disabled="!file" @click="formRef?.submit()">
+        <UButton :disabled="!file || submitting" @click="formRef?.submit()">
           Upload
         </UButton>
       </div>

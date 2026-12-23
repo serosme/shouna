@@ -126,7 +126,7 @@ async function handleSubmit() {
     </template>
     <template #footer>
       <div class="flex justify-end gap-2 w-full">
-        <UButton @click="handleSubmit">
+        <UButton :disabled="submitting" @click="handleSubmit">
           Move
         </UButton>
       </div>

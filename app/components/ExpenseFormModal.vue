@@ -94,7 +94,7 @@ async function handleSubmit() {
     </template>
     <template #footer>
       <div class="flex justify-end gap-2 w-full">
-        <UButton @click="formRef?.submit()">
+        <UButton :disabled="submitting" @click="formRef?.submit()">
           {{ isEdit ? 'Save' : 'Create' }}
         </UButton>
       </div>
