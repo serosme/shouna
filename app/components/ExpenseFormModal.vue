@@ -68,9 +68,12 @@ async function handleSubmit() {
   <UModal
     v-model:open="open"
     :title="modalTitle"
+    :close="!submitting"
+    :dismissible="!submitting"
+    :ui="{ content: 'max-w-xl' }"
   >
     <template #body>
-      <UForm ref="formRef" :state="formState" :schema="formSchema" class="space-y-4" @submit="handleSubmit">
+      <UForm ref="formRef" :state="formState" :schema="formSchema" :disabled="submitting" class="space-y-4" @submit="handleSubmit">
         <UFormField label="Amount" name="amount" required>
           <UInputNumber
             v-model="formState.amount"
@@ -81,14 +84,13 @@ async function handleSubmit() {
             :increment="false"
             :decrement="false"
             :format-options="{ style: 'currency', currency: 'CNY', currencyDisplay: 'narrowSymbol' }"
-            placeholder="0.00"
           />
         </UFormField>
         <UFormField label="Item" name="item" required>
-          <UInput v-model="formState.item" class="w-full" placeholder="What did you buy?" />
+          <UInput v-model="formState.item" class="w-full" />
         </UFormField>
         <UFormField label="Date" name="spentAt" required>
-          <DatePicker v-model="formState.spentAt" />
+          <DatePicker v-model="formState.spentAt" :disabled="submitting" />
         </UFormField>
       </UForm>
     </template>

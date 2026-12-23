@@ -29,6 +29,7 @@ const treeLinkUi = {
 
 interface MoveTarget extends TreeItem {
   value: number | null
+  disabled: boolean
   children?: MoveTarget[]
 }
 
@@ -37,6 +38,7 @@ function toItems(nodes: BookmarkFolderNode[]): MoveTarget[] {
     label: node.name,
     icon: 'i-lucide-folder',
     value: node.id,
+    disabled: submitting.value,
     onSelect: () => { formState.target = node.id },
     ...(node.children.length
       ? {
@@ -51,6 +53,7 @@ const items = computed<MoveTarget[]>(() => [
     label: 'Root',
     icon: 'i-lucide-folder',
     value: null,
+    disabled: submitting.value,
     onSelect: () => { formState.target = null },
   },
   ...toItems(props.targets),
@@ -107,7 +110,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <UModal v-model:open="open" :title="title" :description="item?.name" :ui="{ content: 'max-w-2xl' }">
+  <UModal v-model:open="open" :title="title" :description="item?.name" :close="!submitting" :dismissible="!submitting" :ui="{ content: 'max-w-xl' }">
     <template #body>
       <div class="space-y-4">
         <UFormField label="Move to" name="target" help="Placed last in the folder">

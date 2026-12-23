@@ -10,7 +10,6 @@ const fields: AuthFormField[] = [
     name: 'password',
     type: 'password',
     label: 'Password',
-    placeholder: 'Enter password',
     required: true,
   },
 ]

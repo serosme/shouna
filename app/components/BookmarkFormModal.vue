@@ -64,9 +64,9 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <UModal v-model:open="open" :title="title">
+  <UModal v-model:open="open" :title="title" :close="!submitting" :dismissible="!submitting" :ui="{ content: 'max-w-xl' }">
     <template #body>
-      <UForm ref="formRef" :state="formState" :schema="formSchema" class="space-y-4" @submit="handleSubmit">
+      <UForm ref="formRef" :state="formState" :schema="formSchema" :disabled="submitting" class="space-y-4" @submit="handleSubmit">
         <UFormField label="Name" name="name" required>
           <UInput v-model="formState.name" class="w-full" />
         </UFormField>

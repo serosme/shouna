@@ -2,6 +2,9 @@
 import type { DateValue } from '@internationalized/date'
 import { parseDate } from '@internationalized/date'
 
+const props = defineProps<{
+  disabled?: boolean
+}>()
 const model = defineModel<string>({ required: true })
 
 const value = computed(() => (model.value
@@ -30,7 +33,7 @@ const dateField = useTemplateRef<HTMLElement>('dateField')
 
 <template>
   <div ref="dateField" class="inline-block">
-    <UInputDate v-model="input">
+    <UInputDate v-model="input" :disabled="props.disabled">
       <template #trailing>
         <UPopover
           :reference="dateField ?? undefined"
@@ -43,6 +46,7 @@ const dateField = useTemplateRef<HTMLElement>('dateField')
             icon="i-lucide-calendar"
             aria-label="Select a date"
             class="px-0"
+            :disabled="props.disabled"
           />
           <template #content="{ close }">
             <UCalendar v-model="calendar" class="p-2" @update:model-value="close?.()" />

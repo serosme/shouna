@@ -12,39 +12,43 @@ const emit = defineEmits<{
 
 const open = defineModel<boolean>('open', { required: true })
 const submitting = ref(false)
-const filename = ref('')
+const pathname = ref('')
 const text = ref('')
 
 watch(open, (isOpen) => {
   if (!isOpen)
     return
   text.value = props.content
-  filename.value = ''
+  if (props.mode === 'edit') {
+    pathname.value = props.pathname
+    return
+  }
+
+  const defaultPathname = props.defaultPathname.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+  pathname.value = defaultPathname
+    ? `${defaultPathname}/`
+    : ''
 })
 
-const target = computed(() => {
-  const prefix = props.defaultPathname.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
-  const name = filename.value.trim()
-  if (prefix)
-    return `${prefix}/${name}`
-  return name
-})
+const target = computed(() => pathname.value.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''))
 
 async function save() {
   if (submitting.value)
     return
   submitting.value = true
   try {
+    const body: { pathname: string, content: string, sourcePathname?: string } = {
+      pathname: target.value,
+      content: text.value,
+    }
+    if (props.mode === 'edit')
+      body.sourcePathname = props.pathname
+
     await apiFetch('/api/files/text', {
       method: props.mode === 'create'
         ? 'POST'
         : 'PUT',
-      body: {
-        pathname: props.mode === 'create'
-          ? target.value
-          : props.pathname,
-        content: text.value,
-      },
+      body,
     })
     emit('saved')
     open.value = false
@@ -59,34 +63,39 @@ async function save() {
   <UModal
     v-model:open="open"
     :title="mode === 'create' ? 'New' : 'Edit'"
-    :ui="{ content: 'max-w-4xl' }"
+    :close="!submitting"
+    :dismissible="!submitting"
+    :ui="{
+      content: 'h-[min(70dvh,52rem)] max-w-4xl',
+      body: 'flex min-h-0 flex-1 flex-col overflow-hidden',
+    }"
   >
     <template #body>
-      <div class="max-h-[70dvh] space-y-4 overflow-y-auto">
-        <template v-if="mode === 'create'">
-          <UFormField label="File name" required>
-            <UInput v-model="filename" class="w-full" />
-          </UFormField>
-          <UFormField label="Path">
-            <UInput :model-value="target" class="w-full" readonly />
-          </UFormField>
-        </template>
-        <UFormField v-else label="File">
-          <UInput :model-value="pathname" class="w-full" readonly />
+      <div class="flex min-h-0 flex-1 flex-col gap-4">
+        <UFormField label="File path" required>
+          <UInput v-model="pathname" class="w-full" :disabled="submitting" />
         </UFormField>
-        <UFormField label="Content">
+        <UFormField
+          label="Content"
+          class="flex min-h-0 flex-1 flex-col"
+          :ui="{ container: 'relative flex min-h-0 flex-1 flex-col' }"
+        >
           <UTextarea
             v-model="text"
             :rows="12"
-            autoresize
-            class="max-h-[calc(70dvh-10rem)] w-full font-mono"
+            class="h-full min-h-0 w-full"
+            :disabled="submitting"
+            :ui="{
+              root: 'flex h-full min-h-0 w-full',
+              base: 'h-full min-h-0 resize-none overflow-y-auto font-mono',
+            }"
           />
         </UFormField>
       </div>
     </template>
     <template #footer>
       <div class="flex w-full justify-end">
-        <UButton :disabled="(mode === 'create' && !filename.trim()) || submitting" @click="save">
+        <UButton :disabled="!target || submitting" @click="save">
           Save
         </UButton>
       </div>

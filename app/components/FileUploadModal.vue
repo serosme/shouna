@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { z } from 'zod'
+
 const props = defineProps<{
   defaultPathname: string
   upload: (pathname: string, file: File) => Promise<void>
@@ -13,25 +15,36 @@ const open = defineModel<boolean>('open', { required: true })
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 const file = ref<File>()
 const pathname = ref('')
+const defaultFolder = ref('')
 const submitting = ref(false)
 const formRef = useTemplateRef<{ submit: () => Promise<void> }>('formRef')
 
 watch(open, (isOpen) => {
   if (isOpen) {
-    pathname.value = props.defaultPathname
+    defaultFolder.value = props.defaultPathname.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    pathname.value = ''
     file.value = undefined
   }
 })
 
-const prefix = computed(() => pathname.value.replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''))
-
-const target = computed(() => `${prefix.value
-  ? `${prefix.value}/`
-  : ''}${file.value?.name ?? ''}`)
+const target = computed(() => pathname.value.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''))
+const formSchema = z.object({
+  target: z.string().trim().min(1, 'File path is required'),
+})
 
 function pickFile(event: Event) {
   const input = event.target as HTMLInputElement
-  file.value = input.files?.[0]
+  const selected = input.files?.[0]
+  file.value = selected
+  if (selected) {
+    const currentPath = pathname.value.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    let folder = defaultFolder.value
+    if (currentPath.includes('/'))
+      folder = currentPath.slice(0, currentPath.lastIndexOf('/'))
+    pathname.value = selected.name
+    if (folder)
+      pathname.value = `${folder}/${selected.name}`
+  }
   input.value = ''
 }
 
@@ -40,7 +53,11 @@ async function handleSubmit() {
     return
   submitting.value = true
   try {
-    await props.upload(target.value, file.value)
+    const filename = target.value.split('/').pop()!
+    let uploadFile = file.value
+    if (filename !== file.value.name)
+      uploadFile = new File([file.value], filename, { type: file.value.type, lastModified: file.value.lastModified })
+    await props.upload(target.value, uploadFile)
     emit('saved')
     open.value = false
   }
@@ -51,9 +68,15 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <UModal v-model:open="open" title="Upload File">
+  <UModal
+    v-model:open="open"
+    title="Upload File"
+    :close="!submitting"
+    :dismissible="!submitting"
+    :ui="{ content: 'max-w-xl' }"
+  >
     <template #body>
-      <UForm ref="formRef" :state="{ target }" class="space-y-4" @submit="handleSubmit">
+      <UForm ref="formRef" :state="{ target }" :schema="formSchema" :disabled="submitting" class="space-y-4" @submit="handleSubmit">
         <UFormField label="File" required>
           <div class="flex items-center gap-2">
             <UButton
@@ -71,17 +94,14 @@ async function handleSubmit() {
           </div>
           <input ref="fileInput" type="file" class="hidden" :disabled="submitting" @change="pickFile">
         </UFormField>
-        <UFormField label="Path">
-          <UInput v-model="pathname" class="w-full" placeholder="Leave empty for root" :disabled="submitting" />
-        </UFormField>
-        <UFormField label="Full Path">
-          <UInput :model-value="target" class="w-full" readonly />
+        <UFormField label="File path" name="target" required>
+          <UInput v-model="pathname" class="w-full" :disabled="submitting || !file" />
         </UFormField>
       </UForm>
     </template>
     <template #footer>
       <div class="flex justify-end gap-2 w-full">
-        <UButton :disabled="!file || submitting" @click="formRef?.submit()">
+        <UButton :disabled="!file || !target || submitting" @click="formRef?.submit()">
           Upload
         </UButton>
       </div>

@@ -46,3 +46,7 @@ export const saveTextFileSchema = z.object({
   pathname: z.string().trim().min(1),
   content: z.string(),
 })
+
+export const updateTextFileSchema = saveTextFileSchema.extend({
+  sourcePathname: z.string().trim().min(1),
+})
